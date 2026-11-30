@@ -33,10 +33,20 @@
     section{padding:42px 0}
     .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
     .steps{padding-left:20px}.steps li{margin:8px 0}
-    .bank{background:#f1f7f3;border:1px dashed #9bb8a8;border-radius:12px;padding:16px;margin-top:14px}
-    .bank strong{display:block;font-size:18px;letter-spacing:.4px}
+    
+    /* BANK BOX BARU */
+    .bank{background:#f1f7f3;border:1px dashed #9bb8a8;border-radius:12px;padding:16px;margin-top:14px;position:relative;}
+    .bank strong{display:block;font-size:22px;letter-spacing:1px;font-family:monospace;margin:5px 0;}
+    .btn-copy { background: var(--green); color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; margin-top: 10px; transition: 0.2s; }
+    .btn-copy:hover { background: var(--green2); }
+
     .notice{background:#fff7e6;border-left:4px solid var(--gold);padding:13px 15px;border-radius:8px;font-size:13px;color:#5b4a24}
     
+    /* TESTIMONI */
+    .testimoni-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+    .testimoni-card { background: #fff; padding: 20px; border-radius: 12px; border-left: 4px solid var(--green); box-shadow: 0 4px 15px rgba(0,0,0,0.05); font-style: italic; }
+    .testimoni-name { font-weight: bold; margin-top: 12px; font-style: normal; color: var(--green); font-size: 14px; }
+
     .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
     .photo{min-height:150px;border-radius:12px;background:linear-gradient(135deg,#dce9df,#a9c5b2);display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;color:#315544;font-size:13px}
     
@@ -83,7 +93,9 @@
       <h3>Jadilah bagian dari kebaikan</h3>
       <p class="muted">Tidak ada donasi yang terlalu kecil. Dukungan Anda membantu menghadirkan tempat ibadah yang lebih baik bagi masyarakat.</p>
       <a class="btn" style="width:100%;text-align:center" href="#donasi">Salurkan Donasi</a>
-      <p class="muted small center" style="margin-top:10px;">Mohon pastikan rekening tujuan atas nama BKM resmi sebelum transfer.</p>
+      
+      <!-- TOMBOL BAGIKAN -->
+      <button onclick="shareWeb()" class="btn secondary" style="width:100%;text-align:center; margin-left:0; margin-top:10px; border: 2px solid var(--green); background: transparent;">🔗 Bagikan Halaman Ini</button>
     </div>
   </div>
 </main>
@@ -117,9 +129,11 @@
         <h3>Transfer Bank</h3>
         <p class="muted">Silakan transfer ke rekening resmi BKM di bawah ini:</p>
         <div class="bank">
-          <div class="muted">Bank</div><strong>Bank Syariah Indonesia (BSI)</strong>
-          <div class="muted" style="margin-top:10px">Nomor rekening</div><strong>7385702129</strong>
-          <div class="muted" style="margin-top:10px">Atas nama</div><strong>BKM Masjid Jami Meulayo</strong>
+          <div class="muted">Bank Syariah Indonesia (BSI)</div>
+          <strong id="rekeningText">7385702129</strong>
+          <div class="muted">a.n. BKM Masjid Jami Meulayo</div>
+          <!-- TOMBOL SALIN REKENING -->
+          <button class="btn-copy" onclick="copyRek()">📋 Salin Nomor Rekening</button>
         </div>
       </div>
       <div class="card">
@@ -131,7 +145,29 @@
   </div>
 </section>
 
-<section id="laporan">
+<!-- SECTION TESTIMONI / DOA -->
+<section>
+  <div class="wrap">
+    <h2 class="center">Doa & Harapan Donatur</h2>
+    <p class="center muted">Kebaikan sekecil apapun akan berarti bagi pembangunan rumah Allah.</p>
+    <div class="testimoni-grid">
+      <div class="testimoni-card">
+        "Semoga pembangunan masjid ini segera selesai dan membawa keberkahan bagi seluruh warga Meulayo."
+        <div class="testimoni-name">- Hamba Allah (Perantau)</div>
+      </div>
+      <div class="testimoni-card">
+        "Ini sedikit rezeki dari kami, semoga bermanfaat untuk tempat ibadah. Aamiin."
+        <div class="testimoni-name">- Bapak Ahmad</div>
+      </div>
+      <div class="testimoni-card">
+        "Semoga menjadi amal jariyah untuk kedua orang tua kami yang sudah berpulang."
+        <div class="testimoni-name">- Keluarga Mahmud</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="laporan" style="background:#edf4ef">
   <div class="wrap">
     <h2>Dokumentasi & Transparansi</h2>
     <p>Panitia berkomitmen menyampaikan perkembangan pekerjaan, penerimaan donasi, serta penggunaan dana secara berkala.</p>
@@ -142,7 +178,7 @@
       <div class="photo">Tambahkan foto proses pembangunan</div>
       <div class="photo">Tambahkan foto laporan atau hasil pekerjaan</div>
     </div>
-    <p class="muted small">Unggah foto yang benar-benar berkaitan dengan Masjid Jami Meulayo. Hindari menggunakan foto masjid lain sebagai dokumentasi kegiatan.</p>
+    <p class="muted small">Unggah foto yang benar-benar berkaitan dengan Masjid Jami Meulayo.</p>
   </div>
 </section>
 
@@ -172,22 +208,47 @@
   const DATA = {
     target: 1000000000,       
     terkumpul: 0,             
-    bank: "Bank Syariah Indonesia (BSI)",
-    rekening: "7385702129",
-    atasNama: "BKM Masjid Jami Meulayo", 
-    whatsapp: "6285206648762" 
   };
 
   const rupiah = n => new Intl.NumberFormat("id-ID", {
     style: "currency", currency: "IDR", maximumFractionDigits: 0
   }).format(n);
 
-  const persen = DATA.target > 0 ? Math.min(100, DATA.terkumpul / DATA.target * 100) : 0;
-  document.getElementById("progressBar").style.width = persen + "%";
-  document.getElementById("collectedText").textContent = "Terkumpul: " + rupiah(DATA.terkumpul);
-  document.getElementById("percentText").textContent = persen.toFixed(1).replace(".", ",") + "%";
-  document.getElementById("targetAmount").textContent = rupiah(DATA.target);
+  function updateUI() {
+    const persen = DATA.target > 0 ? Math.min(100, (DATA.terkumpul / DATA.target) * 100) : 0;
+    document.getElementById("progressBar").style.width = persen + "%";
+    document.getElementById("collectedText").textContent = "Terkumpul: " + rupiah(DATA.terkumpul);
+    document.getElementById("percentText").textContent = persen.toFixed(1).replace(".", ",") + "%";
+    document.getElementById("targetAmount").textContent = rupiah(DATA.target);
+  }
 
+  // Jalankan saat halaman dimuat
+  document.addEventListener('DOMContentLoaded', updateUI);
+
+  // FUNGSI SALIN REKENING
+  function copyRek() {
+    const rek = document.getElementById("rekeningText").innerText;
+    navigator.clipboard.writeText(rek).then(() => {
+      alert("Nomor rekening " + rek + " berhasil disalin!");
+    }).catch(err => {
+      alert("Gagal menyalin. Silakan salin manual: " + rek);
+    });
+  }
+
+  // FUNGSI BAGIKAN WEBSITE
+  function shareWeb() {
+    if (navigator.share) {
+      navigator.share({
+        title: 'Donasi Masjid Jami Meulayo',
+        text: 'Mari bantu pembangunan Masjid Jami Meulayo. Setiap donasi adalah amal jariyah.',
+        url: window.location.href
+      }).catch(console.error);
+    } else {
+      // Jika HP tidak mendukung fitur share bawaan
+      navigator.clipboard.writeText(window.location.href);
+      alert("Link website berhasil disalin! Silakan paste di WhatsApp/Facebook.");
+    }
+  }
 </script>
 </body>
 </html>
