@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0d5b45">
   <meta name="description" content="Bersama membantu pembangunan dan penyempurnaan Masjid Jami Meulayo, Aceh Besar.">
   <title>Donasi Masjid Jami Meulayo</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root{--green:#0d5b45;--green2:#16765a;--gold:#e8bd63;--ink:#18332b;--muted:#66756f;--paper:#f5f8f5;--white:#fff}
     *{box-sizing:border-box} html{scroll-behavior:smooth}
@@ -183,6 +184,109 @@
       border-top: 1px solid rgba(212, 175, 55, 0.3);
     }
 
+    /* MAP LOKASI MASJID (ID MASJID / SIMAS) */
+    .lokasi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .masjid-id-card {
+      background: linear-gradient(155deg, #0a3c2b 0%, #062419 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 26px rgba(10, 60, 43, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .masjid-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .masjid-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(232, 189, 99, 0.45);
+      color: #ffe5a9;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .masjid-id-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed rgba(232, 189, 99, 0.65);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .masjid-id-code {
+      font-family: monospace;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+    .masjid-meta-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 13px;
+      color: #e4efe9;
+    }
+    .masjid-meta-list li {
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .masjid-meta-list li:last-child { border-bottom: none; }
+    .masjid-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .masjid-actions .btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 11px 14px;
+      font-size: 13px;
+    }
+    .masjid-actions .btn.osm-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      margin-left: 0;
+    }
+    .map-frame-wrap {
+      background: #fff;
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 10px 28px rgba(21, 54, 41, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+    #masjidMap {
+      width: 100%;
+      height: 340px;
+      border-radius: 12px;
+      z-index: 1;
+    }
+    .map-caption {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 6px 2px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     /* TESTIMONI & REKENING DI DOA DONATUR */
     .donor-rek-banner {
       max-width: 640px;
@@ -260,7 +364,7 @@
     .toast.show { visibility: visible; opacity: 1; bottom: 100px; }
 
     @media(max-width:760px){
-      .main,.two,.gallery{grid-template-columns:1fr}
+      .main,.two,.gallery,.lokasi-grid{grid-template-columns:1fr}
       .hero{padding:58px 0 55px}
       .photo-box{height: 250px;}
       .nav .links{display:none}
@@ -270,6 +374,7 @@
       .rab-table th, .rab-table td { font-size: 12px; padding: 10px; }
       .pengurus-container { padding: 8px 6px 6px; }
       .org-tier-row.mid-2 { max-width: 78%; }
+      #masjidMap { height: 260px; }
     }
   </style>
 </head>
@@ -277,7 +382,7 @@
 <header>
   <div class="wrap nav">
     <div class="brand">MASJID JAMI MEULAYO<small>Kemukiman Meulayo · Aceh Besar</small></div>
-    <div class="links"><a href="#cerita">Tentang Program</a> &nbsp; <a href="#wakaf">Wakaf</a> &nbsp; <a href="#donasi">Cara Berdonasi</a> &nbsp; <a href="#doa-donatur">Doa Donatur</a> &nbsp; <a href="#progres">Progres</a></div>
+    <div class="links"><a href="#cerita">Tentang Program</a> &nbsp; <a href="#wakaf">Wakaf</a> &nbsp; <a href="#lokasi-masjid">Lokasi</a> &nbsp; <a href="#donasi">Donasi</a> &nbsp; <a href="#doa-donatur">Doa Donatur</a></div>
   </div>
 </header>
 
@@ -432,8 +537,58 @@
   </div>
 </section>
 
+<!-- LOKASI MASJID BERDASARKAN DATA ID MASJID (SIMAS) -->
+<section id="lokasi-masjid" style="background:#fff;">
+  <div class="wrap">
+    <h2 class="center">Lokasi & Identitas Masjid</h2>
+    <p class="center muted">Data terdaftar pada Sistem Informasi Masjid (SIMAS) dengan ID Masjid Card resmi.</p>
+
+    <div class="lokasi-grid" style="margin-top:18px;">
+      <div class="masjid-id-card">
+        <div>
+          <div class="masjid-badges">
+            <span class="masjid-badge">✦ Masjid Jami</span>
+            <span class="masjid-badge">◫ Berdiri 1975</span>
+            <span class="masjid-badge">◈ Wakaf</span>
+          </div>
+          <h3 style="color:#fff; font-size:22px; margin:12px 0 6px;">MEULAYO</h3>
+          <div style="font-size:13px; color:#d8eae1;">Gampong Cot Geundreut, Kemukiman Meulayo, Kec. Blang Bintang</div>
+        </div>
+
+        <div class="masjid-id-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span style="font-size:10px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; color:#d7e5dc;">MASJID CARD / ID MASJID</span>
+            <button type="button" onclick="copyMasjidId()" style="background:rgba(232,189,99,0.2); color:#ffe5a9; border:1px solid rgba(232,189,99,0.5); border-radius:6px; padding:3px 8px; font-size:11px; font-weight:bold; cursor:pointer;">Salin ID</button>
+          </div>
+          <div class="masjid-id-code" id="masjidCardId">01.4.01.06.23.000002</div>
+        </div>
+
+        <ul class="masjid-meta-list">
+          <li><span>Kecamatan</span><strong>Blang Bintang</strong></li>
+          <li><span>Kabupaten</span><strong>Kabupaten Aceh Besar</strong></li>
+          <li><span>Provinsi</span><strong>Aceh</strong></li>
+          <li><span>Telepon / Email</span><strong>- / Belum ada</strong></li>
+        </ul>
+
+        <div class="masjid-actions">
+          <a href="https://www.google.com/maps/search/?api=1&query=Masjid+Jami+Meulayo+Cot+Geundreut+Blang+Bintang+Aceh+Besar" target="_blank" rel="noopener" class="btn">➤ Petunjuk Arah</a>
+          <a href="https://www.openstreetmap.org/?mlat=5.5525&mlon=95.4255#map=16/5.5525/95.4255" target="_blank" rel="noopener" class="btn osm-btn">◎ OpenStreetMap</a>
+        </div>
+      </div>
+
+      <div class="map-frame-wrap">
+        <div id="masjidMap"></div>
+        <div class="map-caption">
+          <span>ID Masjid: <strong>01.4.01.06.23.000002</strong></span>
+          <span>Gampong Cot Geundreut · Kemukiman Meulayo · Blang Bintang</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- WAKAF SPESIFIK -->
-<section id="wakaf" style="background:#fff;">
+<section id="wakaf" style="background:#edf4ef;">
   <div class="wrap">
     <h2 class="center">Wakaf Spesifik</h2>
     <p class="center muted">Anda juga dapat berwakaf untuk kebutuhan spesifik masjid di bawah ini. Klik "Wakaf Sekarang" untuk konfirmasi.</p>
@@ -473,7 +628,7 @@
 </section>
 
 <!-- RAB -->
-<section id="rab" style="background:#edf4ef;">
+<section id="rab" style="background:#fff;">
   <div class="wrap">
     <h2 class="center">Rincian Anggaran Biaya (RAB)</h2>
     <table class="rab-table">
@@ -496,7 +651,7 @@
 </section>
 
 <!-- DALIL -->
-<section style="background:#fff; padding: 40px 0;">
+<section style="background:#edf4ef; padding: 40px 0;">
   <div class="wrap">
     <div class="dalil-box">
       <div class="dalil-arab">مَّثَلُ الَّذِينَ يُنفِقُونَ أَمْوَالَهُمْ فِي سَبِيلِ اللَّهِ كَمَثَلِ حَبَّةٍ أَنبَتَتْ سَبْعَ سَنَابِلَ فِي كُلِّ سُنبُلَةٍ مِّائَةُ حَبَّةٍ ۗ وَاللَّهُ يُضَاعِفُ لِمَن يَشَاءُ ۗ وَاللَّهُ وَاسِعٌ عَلِيمٌ</div>
@@ -506,7 +661,7 @@
   </div>
 </section>
 
-<section id="donasi" style="background:#edf4ef">
+<section id="donasi" style="background:#fff">
   <div class="wrap">
     <div class="center"><h2>Transfer Donasi</h2></div>
     <div class="two">
@@ -538,7 +693,7 @@
 </section>
 
 <!-- DOA DONATUR + NOMOR REKENING -->
-<section id="doa-donatur" style="background:#fff;">
+<section id="doa-donatur" style="background:#edf4ef;">
   <div class="wrap">
     <div class="center">
       <h2>Doa Donatur</h2>
@@ -563,7 +718,7 @@
 </section>
 
 <!-- PROGRES & GALERI -->
-<section id="progres" style="background:#edf4ef">
+<section id="progres" style="background:#fff">
   <div class="wrap two">
     <div>
       <h2>Laporan Progres</h2>
@@ -621,7 +776,7 @@
 <div id="toastNotif" class="toast">Nomor rekening berhasil disalin!</div>
 
 <!-- FAQ -->
-<section id="faq" style="background:#fff">
+<section id="faq" style="background:#edf4ef">
   <div class="wrap" style="max-width: 800px;">
     <h2 class="center">Pertanyaan yang Sering Diajukan</h2>
     <br>
@@ -645,8 +800,9 @@
     <div class="footerline">
       <div style="flex: 1;">
         <strong>Panitia Pembangunan Masjid Jami Meulayo</strong><br>
-        Kemukiman Meulayo, Kecamatan Blang Bintang,<br>
-        Kabupaten Aceh Besar, Provinsi Aceh.
+        Gampong Cot Geundreut, Kemukiman Meulayo,<br>
+        Kec. Blang Bintang, Kab. Aceh Besar, Aceh.<br>
+        ID Masjid: 01.4.01.06.23.000002
       </div>
       <div style="flex: 1;">
         <strong>Ikuti Kami</strong><br>
@@ -674,13 +830,19 @@
   <button onclick="openDonationModal()" class="btn">🤲 Donasi Sekarang</button>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
   const DATA = {
     target: 1000000000,       
     terkumpul: 0,             
     batasWaktu: "2027-01-31T23:59:59",
     waAdmin: "6285206648762",
-    rekening: "7385702129"
+    rekening: "7385702129",
+    masjidCardId: "01.4.01.06.23.000002",
+    namaMasjid: "Masjid Jami Meulayo",
+    alamat: "Gampong Cot Geundreut, Kemukiman Meulayo, Kec. Blang Bintang, Kab. Aceh Besar, Aceh",
+    lat: 5.5525,
+    lng: 95.4255
   };
 
   const rupiah = n => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
@@ -709,9 +871,28 @@
     }, 1000);
   }
 
+  function initMasjidMap() {
+    const mapEl = document.getElementById("masjidMap");
+    if (!mapEl || typeof L === "undefined") return;
+
+    const map = L.map("masjidMap").setView([DATA.lat, DATA.lng], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+
+    const marker = L.marker([DATA.lat, DATA.lng]).addTo(map);
+    marker.bindPopup(
+      `<strong>${DATA.namaMasjid}</strong><br>` +
+      `<span style="font-size:11px;">ID: <code>${DATA.masjidCardId}</code></span><br>` +
+      `<span style="font-size:11px;">${DATA.alamat}</span>`
+    ).openPopup();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     updateUI();
     startCountdown();
+    initMasjidMap();
   });
 
   function showToast(message) {
@@ -719,6 +900,14 @@
     toast.textContent = message;
     toast.className = "toast show";
     setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+  }
+
+  function copyMasjidId() {
+    navigator.clipboard.writeText(DATA.masjidCardId).then(() => {
+      showToast("✅ ID Masjid " + DATA.masjidCardId + " berhasil disalin!");
+    }).catch(() => {
+      showToast("❌ Gagal menyalin. ID: " + DATA.masjidCardId);
+    });
   }
 
   function copyRek() {
@@ -735,7 +924,7 @@
     if (navigator.share) {
       navigator.share({
         title: 'Donasi Masjid Jami Meulayo',
-        text: 'Mari bantu pembangunan Masjid Jami Meulayo. Setiap donasi adalah amal jariyah.',
+        text: 'Mari bantu pembangunan Masjid Jami Meulayo (ID: 01.4.01.06.23.000002). Setiap donasi adalah amal jariyah.',
         url: window.location.href
       }).catch(console.error);
     } else {
